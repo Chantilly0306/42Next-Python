@@ -19,12 +19,20 @@ def power_amplifier(base_spell: Callable, multiplier: int) -> Callable:
 
 def conditional_caster(condition: Callable, spell: Callable) -> Callable:
     def casting(target: str, power: int) -> str:
-        if condition(power):
+        if condition(target, power):
             return spell(target, power)
         else:
             return "Spell fizzled"
     return casting
 
+
+def spell_sequence(spells: list[Callable]) -> Callable:
+    def casting_spell(target: str, power: int) -> list[str]:
+        caster = []
+        for spell in spells:
+            caster.append(spell(target, power))
+        return caster
+    return casting_spell
 
 
 def fireball(target: str, power: int) -> str:
@@ -35,7 +43,11 @@ def heal(target: str, power: int) -> str:
     return f"Heals restores {target} for {power} HP"
 
 
-def is_strong_enough(power: int) -> bool:
+def ice_blast(target: str, power: int) -> str:
+    return f"Ice blast hits {target} with {power} damage"
+
+
+def is_strong_enough(target: str, power: int) -> bool:
     return power >= 50
 
 
@@ -56,6 +68,9 @@ def main():
     print(smaller_power("Dragon", 40))
 
     print("\nTesting spell sequence...")
+    sequence = spell_sequence([fireball, heal, ice_blast])
+    result = sequence("Dragon", 50)
+    print(result)
 
 
 if __name__ == "__main__":
