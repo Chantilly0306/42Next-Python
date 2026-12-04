@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+from typing import Callable
 
 
 test_values = [13, 19, 16]
@@ -21,17 +22,16 @@ def conditional_caster(condition: Callable, spell: Callable) -> Callable:
     def casting(target: str, power: int) -> str:
         if condition(target, power):
             return spell(target, power)
-        else:
-            return "Spell fizzled"
+        return "Spell fizzled"
     return casting
 
 
 def spell_sequence(spells: list[Callable]) -> Callable:
     def casting_spell(target: str, power: int) -> list[str]:
-        caster = []
+        casting = []
         for spell in spells:
-            caster.append(spell(target, power))
-        return caster
+            casting.append(spell(target, power))
+        return casting
     return casting_spell
 
 
@@ -70,7 +70,8 @@ def main():
     print("\nTesting spell sequence...")
     sequence = spell_sequence([fireball, heal, ice_blast])
     result = sequence("Dragon", 50)
-    print(result)
+    for res in result:
+        print(res)
 
 
 if __name__ == "__main__":
