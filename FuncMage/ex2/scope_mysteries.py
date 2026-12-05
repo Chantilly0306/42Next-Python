@@ -22,18 +22,17 @@ def spell_accumulator(initial_power: int) -> Callable:
 
 def enchantment_factory(enchantment_type: str) -> Callable:
     def enchanter(item_name: str) -> str:
-        return enchantment_type + ' ' + item_name
+        return f"{enchantment_type} {item_name}"
     return enchanter
 
 
 def memory_vault() -> dict[str, Callable]:
     memory = {}
     def store(key: str, value: int):
-        nonlocal memory
-        memory["key"] = value
+        memory[key] = value
     def recall(key: str) -> int | str:
-        if memory["key"]:
-            return memory["key"]
+        if key in memory:
+            return memory[key]
         return "Memory not found"
     return {'store': store, 'recall': recall}
 
@@ -58,8 +57,11 @@ def main():
     print(enchanter_b("Shield"))
 
     print("\nTesting memory vault...")
-    memory = memory_vault()
-    
+    vault = memory_vault()
+    vault["store"]("secret", 42)
+    print("Store 'secret' = 42")
+    print(f"Recall 'secret': {vault['recall']('secret')}")
+    print(f"Recall 'unknown': {vault['recall']('unknown')}")
 
 
 if __name__ == "__main__":
