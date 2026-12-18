@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-from typing import Callable
-from functools import reduce, partial, lru_cache
+from typing import Callable, Any
+from functools import reduce, partial, lru_cache, singledispatch
 import operator
 
 
 spell_powers = [2, 3, 5]
 operations = ['add', 'multiply', 'max', 'min']
-fibonacci_tests = [20, 14, 13]
 ELEMENTS = [
         "fire",
         "ice",
@@ -48,11 +47,28 @@ def memoized_fibonacci(n: int) -> int:
     return memoized_fibonacci(n - 1) + memoized_fibonacci(n - 2)
 
 
-# def spell_dispatcher() -> Callable[[Any], str]
+def spell_dispatcher() -> Callable[[Any], str]:
+    @singledispatch
+    def dispatcher(spell: Any) -> str:
+        return "Unknown spell type"
+
+    @dispatcher.register
+    def _(spell: int) -> str:
+        return f"{spell} damage"
+
+    @dispatcher.register
+    def _(spell: str) -> str:
+        return spell
+
+    @dispatcher.register
+    def _(spell: list) -> str:
+        return f"{len(spell)} spells"
+
+    return dispatcher
 
 
 def base_enchantment(power: int, element: str, target: str) -> str:
-    return f"Enchanting {power} power {element} attack on {target}!"
+        return f"Enchanting {power} power {element} attack on the {target}!"
 
 
 def main():
@@ -66,8 +82,10 @@ def main():
     enchanter = partial_enchanter(base_enchantment)
     print(enchanter["lightning"]("sword"))
     print(enchanter["lightning"]("shield"))
-    print(enchanter["shadow"]("sword"))
-    print(enchanter["wind"]("shield"))
+    print(enchanter["shadow"]("armor"))
+    print(enchanter["shadow"]("bow"))
+    print(enchanter["wind"]("king"))
+    print(enchanter["wind"]("knight"))
 
     print("\nTesting memoized fibonacci...")
     print(f"Fib(0): {memoized_fibonacci(0)}")
@@ -77,6 +95,13 @@ def main():
     # print(memoized_fibonacci.cache_info())
 
     print("\nTesting spell dispatcher...")
+    dispatcher = spell_dispatcher()
+    print(f"Damage spell: {dispatcher(42)}")
+    print(f"Enchantment: {dispatcher('fireball')}")
+    print(f"Multi-cast: {dispatcher(spell_powers)}")
+    print(dispatcher(4.2))
+    print()
+
 
 if __name__ == "__main__":
     main()
