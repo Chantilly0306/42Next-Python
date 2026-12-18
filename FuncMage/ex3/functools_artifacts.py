@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 from typing import Callable
-from functools import reduce, partial
+from functools import reduce, partial, lru_cache
 import operator
 
 
@@ -26,28 +26,28 @@ def spell_reducer(spells: list[int], operation: str) -> int:
     elif operation == "multiply":
         return reduce(operator.mul, spells)
     elif operation == "max":
-        return reduce(operator.max, spells)
+        return max(spells)
     elif operation == "min":
-        return reduce(operator.min, spells)
+        return min(spells)
     else:
-        try:
-            raise ValueError(
-                f"Use {operations} as the operation"
-            )
-        except Exception as e:
-            print(e)
-            return 0
+        raise ValueError(f"Use {operations} as the operation")
 
 
 def partial_enchanter(base_enchantment: Callable) -> dict[str, Callable]:
     return {
         "lightning": partial(base_enchantment, 50, "lightning"),
-        "lightning": partial(base_enchantment, 35, "shadow"),
-        "lightning": partial(base_enchantment, 12, "wind")
+        "shadow": partial(base_enchantment, 35, "shadow"),
+        "wind": partial(base_enchantment, 12, "wind")
     }
 
 
-# def memoized_fibonacci(n: int) -> int
+@lru_cache
+def memoized_fibonacci(n: int) -> int:
+    if n <= 1:
+        return n
+    return memoized_fibonacci(n - 1) + memoized_fibonacci(n - 2)
+
+
 # def spell_dispatcher() -> Callable[[Any], str]
 
 
@@ -59,15 +59,23 @@ def main():
     print("\nTesting spell reducer...")
     print(spell_reducer(spell_powers, operations[0]))
     print(spell_reducer(spell_powers, operations[1]))
-    # print(spell_reducer(spell_powers, operations[2]))
-    # print(spell_reducer(spell_powers, operations[3]))
+    print(spell_reducer(spell_powers, operations[2]))
+    print(spell_reducer(spell_powers, operations[3]))
 
     print("\nTesting partial enchanter...")
     enchanter = partial_enchanter(base_enchantment)
     print(enchanter["lightning"]("sword"))
     print(enchanter["lightning"]("shield"))
+    print(enchanter["shadow"]("sword"))
+    print(enchanter["wind"]("shield"))
 
     print("\nTesting memoized fibonacci...")
+    print(f"Fib(0): {memoized_fibonacci(0)}")
+    print(f"Fib(1): {memoized_fibonacci(1)}")
+    print(f"Fib(10): {memoized_fibonacci(10)}")
+    print(f"Fib(15): {memoized_fibonacci(15)}")
+    # print(memoized_fibonacci.cache_info())
+
     print("\nTesting spell dispatcher...")
 
 if __name__ == "__main__":
