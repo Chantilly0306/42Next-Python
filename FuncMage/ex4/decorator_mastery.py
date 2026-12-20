@@ -9,6 +9,7 @@ def spell_timer(func: Callable) -> Callable:
     def execution_time(*args, **kwargs) -> Any:
         print(f"Casting {func.__name__}...")
         start = time.time()
+        time.sleep(1.5)
         result = func(*args, **kwargs)
         end = time.time()
         elapsed = end - start
@@ -62,15 +63,9 @@ class MageGuild:
         return f"Successfully cast {spell_name} with {power} power"
 
 
-def fibonacci(n: int) -> int:
-    if n <= 1:
-        return n
-    return fibonacci(n - 1) + fibonacci(n - 2)
-
-
-@power_validator(min_power=10)
-def fireball(power):
-    return f"Fireball damage: {power}"
+@spell_timer
+def fireball() -> str:
+    return "Fireball cast!"
 
 
 @retry_spell(max_attempts=3)
@@ -81,12 +76,7 @@ def casting_spell(devisor: int) -> str:
 
 def main():
     print("\nTesting spell timer...")
-    fibonacci_time = spell_timer(fibonacci)
-    print(f"Result: {fibonacci_time(25)}")
-
-    print("\nTesting power validator...")
-    print(fireball(power=20))
-    print(fireball(power=5))
+    print(f"Result: {fireball()}")
 
     print("\nTesting retrying spell...")
     print(casting_spell(0))
