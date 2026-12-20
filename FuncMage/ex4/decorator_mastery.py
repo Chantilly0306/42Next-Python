@@ -29,7 +29,23 @@ def power_validator(min_power: int) -> Callable:
     return decorator
 
 
-# def retry_spell(max_attempts: int) -> Callable
+def retry_spell(max_attempts: int) -> Callable:
+    def decorator(func: Callable) -> Callable:
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            for attempt in range(1, max_attempts + 1):
+                try:
+                    return func(*args, **kwargs)
+                except Exception:
+                    if attempt < max_attempts:
+                        print(
+                            "Spell failed, retrying... (attempt "
+                            f"{attempt}/{max_attempts})"
+                        )
+                    else:
+                        return f"Spell casting failed after {attempt} attempts"
+        return wrapper
+    return decorator
 
 
 # class MageGuild:
@@ -49,6 +65,12 @@ def fireball(power):
     return f"Fireball damage: {power}"
 
 
+@retry_spell(max_attempts=3)
+def casting_spell(devider: int) -> str:
+    10 / devider
+    return "Waaaaaaagh spelled !"
+
+
 def main():
     print("\nTesting spell timer...")
     fibonacci_time = spell_timer(fibonacci)
@@ -57,7 +79,11 @@ def main():
     print("\nTesting power validator...")
     print(fireball(power=20))
     print(fireball(power=5))
+
     print("\nTesting retrying spell...")
+    print(casting_spell(0))
+    print(casting_spell(2))
+
     print("\nTesting MageGuild...")
 
 
